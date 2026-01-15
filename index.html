@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Homework Manager - yeh mene hi banaya hai</title>
+<style>
+/* =======================
+   DARK MODE NEON BLUE THEME
+======================= */
+body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background-color: #0d0f14;
+    color: #dce3f2;
+}
+
+.container {
+    width: 95%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin: 15px 0;
+}
+
+header h1 {
+    color: #2f6bff;
+}
+
+nav {
+    margin-top: 10px;
+}
+
+nav .tab-btn {
+    background-color: #161a23;
+    color: #dce3f2;
+    border: none;
+    padding: 8px 15px;
+    margin: 0 5px;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+nav .tab-btn.active, nav .tab-btn:hover {
+    background-color: #2f6bff;
+    color: white;
+}
+
+.tab {
+    display: none;
+    padding: 15px 0;
+}
+
+.tab.active {
+    display: block;
+}
+
+/* ----------------------
+   Homework Tab
+------------------------ */
+.input-area input, .input-area select {
+    margin: 5px;
+    padding: 6px;
+    border-radius: 5px;
+    border: none;
+    background-color: #11141b;
+    color: #cfd6ea;
+}
+
+.checkboxes label {
+    margin-right: 10px;
+}
+
+button {
+    background-color: #2f6bff;
+    color: white;
+    border: none;
+    padding: 7px 12px;
+    margin: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #5884ff;
+}
+
+.task-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+}
+
+.task-list li {
+    background-color: #161a23;
+    margin: 5px 0;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: grab;
+}
+
+#resultBox {
+    background-color: #11141b;
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 5px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+/* ----------------------
+   Progress Tab
+------------------------ */
+#progressBarContainer {
+    width: 100%;
+    background-color: #11141b;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+#progressBar {
+    width: 0%;
+    height: 25px;
+    background-color: #2f6bff;
+    transition: width 0.5s;
+}
+
+#progressText {
+    text-align: center;
+    margin-top: 5px;
+}
+
+/* ----------------------
+   Pomodoro Tab
+------------------------ */
+#pomodoroControls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+#timer {
+    font-size: 30px;
+    font-weight: bold;
+    min-width: 80px;
+    text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <header>
+        <h1>AI Homework Manager</h1>
+        <nav>
+            <button class="tab-btn active" data-tab="homework">Homework</button>
+            <button class="tab-btn" data-tab="suggestions">AI Suggestions</button>
+            <button class="tab-btn" data-tab="progress">Progress</button>
+            <button class="tab-btn" data-tab="pomodoro">Pomodoro Timer</button>
+        </nav>
+    </header>
+
+    <!-- TABS -->
+    <section id="homework" class="tab active">
+        <div class="input-area">
+            <input type="text" id="taskTitle" placeholder="Homework title">
+            <input type="date" id="taskDeadline">
+            <select id="taskSubject">
+                <option>General</option>
+                <option>Math</option>
+                <option>Science</option>
+                <option>English</option>
+                <option>Social</option>
+                <option>Language</option>
+            </select>
+            <select id="taskDifficulty">
+                <option>Easy</option>
+                <option selected>Medium</option>
+                <option>Difficult</option>
+            </select>
+            <div class="checkboxes">
+                <label><input type="checkbox" id="groupWork"> Group Work</label>
+                <label><input type="checkbox" id="needsResearch"> Needs Research</label>
+                <label><input type="checkbox" id="funEasy"> Fun / Easy</label>
+            </div>
+            <button id="addTaskBtn">Add Homework</button>
+        </div>
+
+        <ul id="taskList" class="task-list"></ul>
+
+        <div class="actions">
+            <button id="calculateBtn">Calculate Priorities</button>
+            <button id="saveBtn">Save Tasks</button>
+            <button id="loadBtn">Load Tasks</button>
+            <button id="exportPDFBtn">Export PDF</button>
+            <button id="exportExcelBtn">Export Excel</button>
+        </div>
+
+        <div id="resultBox"></div>
+    </section>
+
+    <section id="suggestions" class="tab">
+        <h2>AI Suggestions</h2>
+        <p id="aiSuggestions">Your smart suggestions will appear here.</p>
+    </section>
+
+    <section id="progress" class="tab">
+        <h2>Progress Tracker</h2>
+        <div id="progressBarContainer">
+            <div id="progressBar"></div>
+        </div>
+        <p id="progressText">0% completed</p>
+    </section>
+
+    <section id="pomodoro" class="tab">
+        <h2>Pomodoro Timer</h2>
+        <div id="pomodoroControls">
+            <span id="timer">25:00</span>
+            <button id="startPomodoro">Start</button>
+            <button id="pausePomodoro">Pause</button>
+            <button id="resetPomodoro">Reset</button>
+        </div>
+    </section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ==================
+Tabs
+================== */
+const tabs = document.querySelectorAll(".tab-btn");
+const tabContents = document.querySelectorAll(".tab");
+tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        tabContents.forEach(tc => tc.classList.remove("active"));
+        document.getElementById(tab.dataset.tab).classList.add("active");
+    });
+});
+
+/* ==================
+Homework + Tasks
+================== */
+let tasks = [];
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function loadTasks() {
+    const data = JSON.parse(localStorage.getItem("tasks") || "[]");
+    tasks = data;
+    renderTasks();
+    updateProgress();
+}
+
+function addTask() {
+    const title = document.getElementById("taskTitle").value.trim();
+    if(!title) return alert("Enter homework title.");
+    const deadline = document.getElementById("taskDeadline").value;
+    const subject = document.getElementById("taskSubject").value;
+    const difficulty = document.getElementById("taskDifficulty").value;
+    const groupWork = document.getElementById("groupWork").checked;
+    const needsResearch = document.getElementById("needsResearch").checked;
+    const funEasy = document.getElementById("funEasy").checked;
+
+    const factors = [subject, difficulty];
+    if(groupWork) factors.push("Group Work");
+    if(needsResearch) factors.push("Needs Research");
+    if(funEasy) factors.push("Fun");
+
+    tasks.push({title, deadline, factors, score:0, completed:false});
+    renderTasks();
+    saveTasks();
+}
+
+function calculatePriorities() {
+    tasks.forEach(t => {
+        let score = 0;
+        t.factors.forEach(f => {
+            const scores = {
+                "Math":7,"Science":5,"English":3,"Social":3,"Language":3,
+                "Difficult":6,"Medium":3,"Easy":-1,
+                "Group Work":5,"Needs Research":5,"Fun":-3
+            };
+            score += scores[f] || 0;
+        });
+        if(t.deadline){
+            const daysLeft = (new Date(t.deadline)-new Date())/86400000;
+            if(daysLeft<=1) score+=10;
+            else if(daysLeft<=3) score+=5;
+            else if(daysLeft<=7) score+=2;
+        }
+        t.score = score;
+    });
+    tasks.sort((a,b)=>{
+        if(a.deadline && b.deadline){
+            const da = new Date(a.deadline);
+            const db = new Date(b.deadline);
+            if(da.getTime()!==db.getTime()) return da-db;
+        }
+        return b.score - a.score;
+    });
+    renderTasks();
+}
+
+function renderTasks(){
+    const list = document.getElementById("taskList");
+    list.innerHTML="";
+    tasks.forEach((t,i)=>{
+        const li = document.createElement("li");
+        li.textContent = t.title + (t.deadline ? " | Due: "+t.deadline : "");
+        li.draggable=true;
+        li.addEventListener("dragstart",(e)=>{e.dataTransfer.setData("text/plain",i);});
+        li.addEventListener("drop",(e)=>{
+            e.preventDefault();
+            const draggedIndex = e.dataTransfer.getData("text");
+            const targetIndex = i;
+            tasks.splice(targetIndex,0,tasks.splice(draggedIndex,1)[0]);
+            renderTasks();
+        });
+        li.addEventListener("dragover",e=>e.preventDefault());
+        list.appendChild(li);
+    });
+    updateProgress();
+}
+
+function updateProgress(){
+    const completed = tasks.filter(t=>t.completed).length;
+    const percent = tasks.length ? Math.round((completed/tasks.length)*100) : 0;
+    document.getElementById("progressBar").style.width = percent+"%";
+    document.getElementById("progressText").textContent = percent+"% completed";
+}
+
+// ==================
+// Event Listeners
+// ==================
+document.getElementById("addTaskBtn").addEventListener("click", addTask);
+document.getElementById("calculateBtn").addEventListener("click", calculatePriorities);
+document.getElementById("saveBtn").addEventListener("click", saveTasks);
+document.getElementById("loadBtn").addEventListener("click", loadTasks);
+
+// Initial load
+loadTasks();
+</script>
+</body>
+</html>
+
+
+
+
